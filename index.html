@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Góc học tập</title>
-<meta name="claude:search" content="Trang tự học ba mảng: bảo mật (OWASP Top 10 2025, CVE, CVSS, VA và pentest), tiếng Anh IELTS 6.5 (từ vựng theo chủ đề, Writing, Reading) và tiếng Trung (đầy đủ 2.500 từ vựng HSK 1 đến HSK 5 có tìm kiếm, đọc hiểu, hội thoại). Người học đánh dấu từ đã thuộc, nghe phát âm, làm quiz, đọc bài và luyện viết. Giao diện dải xanh trời, chữ xanh đậm, điểm nhấn cam. Giống một sổ tay từ vựng kết hợp ôn thi.">
+<meta name="claude:search" content="Trang tự học ba mảng: bảo mật (OWASP Top 10 2025, CVE, CVSS, VA và pentest), tiếng Anh IELTS 6.5 (khoảng 970 từ vựng theo chủ đề và Academic Word List, Writing, Reading) và tiếng Trung (đầy đủ 2.500 từ vựng HSK 1 đến HSK 5 có tìm kiếm, đọc hiểu, hội thoại). Người học đánh dấu từ đã thuộc, nghe phát âm, làm quiz, đọc bài và luyện viết. Giao diện dải xanh trời, chữ xanh đậm, điểm nhấn cam. Giống một sổ tay từ vựng kết hợp ôn thi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -198,6 +198,7 @@ tr.k td:not(:last-child){opacity:.75}
 <script src="data-hsk-levels.js"></script>
 <script src="data-hsk-full.js"></script>
 <script src="data-ielts-more.js"></script>
+<script src="data-ielts-ext.js"></script>
 <script src="audio-map.js"></script>
 <script>
 {
@@ -224,13 +225,15 @@ const say=(t,lang)=>sayList([t],lang);
 
 const TR={
  sec:{name:'Bảo mật',sub:[['sec-owasp','OWASP Top 10'],['sec-cve','CVE'],['sec-cvss','CVSS'],['sec-va','VA và Pentest'],['sec-quiz','Quiz']]},
- ielts:{name:'IELTS 6.5',sub:[['ielts-vocab','Từ vựng theo chủ đề'],['ielts-writing','Writing'],['ielts-reading','Reading']]},
+ ielts:{name:'IELTS 6.5',sub:[['ielts-vocab','Từ vựng'],['ielts-writing','Writing'],['ielts-reading','Reading']]},
  hsk:{name:'Tiếng Trung',sub:[['hsk-vocab','Từ vựng HSK 1 đến 5'],['hsk-reading','Đọc hiểu'],['hsk-dialog','Hội thoại']]}
 };
 const LV={'HSK 1':HSKL['HSK 1'],'HSK 2':HSKL['HSK 2'],'HSK 3':HSKL['HSK 3'],'HSK 4':HSK.vocab,'HSK 5':HSKL['HSK 5']};
 const ALL='Tất cả';
-const lvWords=l=>HSKF[l];
-const allWords=k=>[...new Set((k==='ielts'?Object.values(IELTS.vocab).flat():[...Object.values(HSKF).flat(),...Object.keys(LV).flatMap(l=>Object.values(LV[l]).flat())]).map(w=>k+':'+w[0]))];
+const ILV={'Theo chủ đề':IELTS.vocab,'Academic Word List':IELTS.awl};
+const LVS=k=>k==='ielts'?Object.keys(ILV):Object.keys(LV);
+const lvWords=(l,k='hsk')=>k==='ielts'?Object.values(ILV[l]).flat():HSKF[l];
+const allWords=k=>[...new Set((k==='ielts'?Object.values(ILV).flatMap(o=>Object.values(o).flat()):[...Object.values(HSKF).flat(),...Object.keys(LV).flatMap(l=>Object.values(LV[l]).flat())]).map(w=>k+':'+w[0]))];
 const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase();
 const PER=50;
 const knownCount=k=>allWords(k).filter(id=>S.known[id]).length;
@@ -249,17 +252,18 @@ function header(route){
 
 /* ---------- Flashcards ---------- */
 const lv0=LV[S.lv]?S.lv:'HSK 1';
-const FC={ielts:{topic:Object.keys(IELTS.vocab)[0],i:0,flip:false,only:false},hsk:{lv:lv0,topic:ALL,i:0,flip:false,only:false,q:'',pg:0}};
-const VOC=k=>k==='ielts'?IELTS.vocab:{[ALL]:HSKF[FC.hsk.lv],...LV[FC.hsk.lv]};
+const ilv0=ILV[S.ilv]?S.ilv:'Theo chủ đề';
+const FC={ielts:{lv:ilv0,topic:ALL,i:0,q:'',pg:0},hsk:{lv:lv0,topic:ALL,i:0,flip:false,only:false,q:'',pg:0}};
+const VOC=k=>k==='ielts'?{[ALL]:lvWords(FC.ielts.lv,'ielts'),...ILV[FC.ielts.lv]}:{[ALL]:HSKF[FC.hsk.lv],...LV[FC.hsk.lv]};
 function deck(k){const st=FC[k];const src=VOC(k)[st.topic];return st.only?src.filter(w=>!S.known[k+':'+w[0]]):src}
 function vocabView(k){
   const st=FC[k],V=VOC(k),zh=k==='hsk',lang=zh?'zh-CN':'en-GB';
   const chips=Object.keys(V).map(t=>{const n=V[t].filter(x=>S.known[k+':'+x[0]]).length;return `<button class="chip" data-topic="${esc(t)}" aria-pressed="${t===st.topic}">${esc(t)}<small>${n}/${V[t].length}</small></button>`}).join('');
   let ws=V[st.topic].map((x,i)=>[x,i]).sort((p,q)=>(!!S.known[k+':'+p[0][0]]-!!S.known[k+':'+q[0][0]])||p[1]-q[1]).map(p=>p[0]);
-  const full=zh&&st.topic===ALL;let pager='',search='';
+  const full=st.topic===ALL;let pager='',search='';
   if(full){const q=fold(st.q||'').trim();if(q)ws=ws.filter(x=>fold(x[0]+' '+x[1]+' '+x[1].replace(/\s/g,'')+' '+x[2]).includes(q));
     const np=Math.max(1,Math.ceil(ws.length/PER));if(st.pg>=np)st.pg=np-1;const tot=ws.length;ws=ws.slice(st.pg*PER,st.pg*PER+PER);
-    search=`<div class="row" style="margin-bottom:12px"><input id="hq" type="search" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa tiếng Việt" value="${esc(st.q||'')}" style="flex:1;min-width:200px"><span class="tag">${tot} từ</span></div>`;
+    search=`<div class="row" style="margin-bottom:12px"><input id="hq" type="search" placeholder="${zh?'Tìm chữ Hán, pinyin hoặc nghĩa tiếng Việt':'Tìm từ tiếng Anh hoặc nghĩa tiếng Việt'}" value="${esc(st.q||'')}" style="flex:1;min-width:200px"><span class="tag">${tot} từ</span></div>`;
     if(np>1)pager=`<div class="row pager">${Array.from({length:np},(_,i)=>`<button class="chip" data-pg="${i}" aria-pressed="${i===st.pg}">${i+1}</button>`).join('')}</div>`;}
   const list=ws.map(x=>{const id=k+':'+x[0],kn=!!S.known[id];
     const st2=`<td><div class="seg st"><button data-mk="${esc(id)}|0" aria-pressed="${!kn}">Chưa thuộc</button><button data-mk="${esc(id)}|1" aria-pressed="${kn}">Đã thuộc</button></div></td>`;
@@ -267,9 +271,9 @@ function vocabView(k){
     return zh
     ?`<tr class="${kn?'k':''}"><td><input type="checkbox" class="chk" data-kn="${esc(id)}" ${kn?'checked':''} aria-label="Đã thuộc"></td><td style="font-size:19px">${word}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td>${st2}</tr>`
     :`<tr class="${kn?'k':''}"><td><input type="checkbox" class="chk" data-kn="${esc(id)}" ${kn?'checked':''} aria-label="Đã thuộc"></td><td>${word} <span class="tag">${esc(x[1])}</span></td><td>${esc(x[2])}</td>${st2}</tr>`}).join('');
-  const lvs=zh?`<div class="chips scrollx" aria-label="Cấp độ">${Object.keys(LV).map(l=>{const ws=lvWords(l),n=ws.filter(x=>S.known['hsk:'+x[0]]).length;return `<button class="chip lv" data-lv="${l}" aria-pressed="${l===st.lv}">${l}<small>${n}/${ws.length}</small></button>`}).join('')}</div>`:'';
-  return `<h2>${zh?'Từ vựng HSK theo cấp và chủ đề':'Từ vựng IELTS theo chủ đề'}</h2>${lvs}<div class="chips scrollx">${chips}</div>
-  <div class="list vl"><h3>${full?`${st.lv}: danh sách đầy đủ`:`Danh sách: ${esc(st.topic)}`}</h3>${search}<div class="scroll" style="box-shadow:none"><table class="stack"><thead><tr><th>Thuộc</th><th>Từ</th>${zh?'<th>Pinyin</th>':''}<th>Nghĩa</th><th>Trạng thái</th></tr></thead><tbody>${list}</tbody></table></div><p class="note" style="margin:10px 0 0">Bấm vào từ để nghe phát âm. Từ đã thuộc tự chuyển xuống cuối danh sách.</p>${pager}</div>`;
+  const lvs=`<div class="chips scrollx" aria-label="Cấp độ">${LVS(k).map(l=>{const ws=[...new Set(lvWords(l,k).map(x=>x[0]))],n=ws.filter(x=>S.known[k+':'+x]).length;return `<button class="chip lv" data-k="${k}" data-lv="${l}" aria-pressed="${l===st.lv}">${l}<small>${n}/${ws.length}</small></button>`}).join('')}</div>`;
+  return `<h2>${zh?'Từ vựng HSK theo cấp và chủ đề':'Từ vựng IELTS theo chủ đề và Academic Word List'}</h2>${lvs}<div class="chips scrollx">${chips}</div>
+  <div class="list vl"><h3>${full?`${st.lv}: tất cả`:`Danh sách: ${esc(st.topic)}`}</h3>${search}<div class="scroll" style="box-shadow:none"><table class="stack"><thead><tr><th>Thuộc</th><th>Từ</th>${zh?'<th>Pinyin</th>':''}<th>Nghĩa</th><th>Trạng thái</th></tr></thead><tbody>${list}</tbody></table></div><p class="note" style="margin:10px 0 0">Bấm vào từ để nghe phát âm. Từ đã thuộc tự chuyển xuống cuối danh sách.</p>${pager}</div>`;
 }
 function fcAct(k,a){const st=FC[k],d=deck(k),w=d[st.i];
   if(a==='flip')st.flip=!st.flip;
@@ -400,9 +404,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go]
   const k=route.startsWith('hsk')?'hsk':'ielts';
   if(d.go){location.hash=d.go;return}
   if(t.id==='card'){fcAct(k,'flip');return}
-  if(d.lv){FC.hsk.lv=d.lv;S.lv=d.lv;save();FC.hsk.topic=ALL;FC.hsk.q='';FC.hsk.pg=0;FC.hsk.i=0;FC.hsk.flip=false;render();return}
-  if(d.pg){FC.hsk.pg=+d.pg;render();$('.vl')?.scrollIntoView({block:'start'});return}
-  if(d.topic){FC[k].topic=d.topic;FC[k].i=0;FC[k].flip=false;render();return}
+  if(d.lv){const f=FC[d.k];f.lv=d.lv;if(d.k==='hsk')S.lv=d.lv;else S.ilv=d.lv;save();f.topic=ALL;f.q='';f.pg=0;render();return}
+  if(d.pg){FC[k].pg=+d.pg;render();$('.vl')?.scrollIntoView({block:'start'});return}
+  if(d.topic){FC[k].topic=d.topic;FC[k].pg=0;FC[k].q='';FC[k].i=0;FC[k].flip=false;render();return}
   if(d.fc){fcAct(k,d.fc);return}
   if(d.mk){const [id,v]=d.mk.split('|');if(v==='1')S.known[id]=1;else delete S.known[id];save();render();return}
   if(d.say){say(d.say,d.lang);return}
@@ -429,8 +433,8 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='only-ielts'||t.id==='only-hsk'){const k=t.id.slice(5);FC[k].only=t.checked;FC[k].i=0;FC[k].flip=false;render()}
   else if(t.id==='prompt'){S.prompt=+t.value;save();$('#ptext').textContent=IELTS.prompts[S.prompt]}});
 document.addEventListener('input',e=>{if(e.target.id==='draft'){S.draft=e.target.value;save();wc()}
-  if(e.target.id==='hq'){FC.hsk.q=e.target.value;FC.hsk.pg=0;render();const el=$('#hq');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}});
-addEventListener('claude:export',e=>{const rows=[];for(const [t,ws] of Object.entries(IELTS.vocab))ws.forEach(w=>rows.push({'Phần':'IELTS','Chủ đề':t,'Từ':w[0],'Nghĩa':w[2],'Ví dụ':w[3],'Đã thuộc':S.known['ielts:'+w[0]]?'Có':''}));
+  if(e.target.id==='hq'){const f=FC[route.startsWith('hsk')?'hsk':'ielts'];f.q=e.target.value;f.pg=0;render();const el=$('#hq');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}});
+addEventListener('claude:export',e=>{const rows=[];for(const [t,ws] of [...Object.entries(IELTS.vocab),...Object.entries(IELTS.awl).map(([s,w])=>['AWL '+s,w])])ws.forEach(w=>rows.push({'Phần':'IELTS','Chủ đề':t,'Từ':w[0],'Nghĩa':w[2],'Ví dụ':w[3],'Đã thuộc':S.known['ielts:'+w[0]]?'Có':''}));
   for(const [l,T] of Object.entries(LV))for(const [t,ws] of Object.entries(T))ws.forEach(w=>rows.push({'Phần':l,'Chủ đề':t,'Từ':w[0]+' ('+w[1]+')','Nghĩa':w[2],'Ví dụ':w[3]+' '+w[4],'Đã thuộc':S.known['hsk:'+w[0]]?'Có':''}));
   e.detail?.setRows?.('#view',rows)});
 try{speechSynthesis.getVoices()}catch(e){}
