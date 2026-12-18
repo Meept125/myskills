@@ -150,6 +150,24 @@ select,input[type=text],#vecin{min-height:44px;padding:8px 12px;border-radius:12
 .essay p{max-width:74ch;line-height:1.75}
 .note{font-size:14px;color:var(--mute)}
 .hl{color:var(--ac);font-weight:700}
+
+.chips.scrollx{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.chips.scrollx .chip{flex:none}
+.fc{min-height:280px}
+.ctl .btn[aria-label]{font-size:22px;padding-inline:16px;line-height:1}
+@media(max-width:1100px){.app{display:block}
+ aside{position:sticky;top:0;z-index:20;height:auto;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+ .brand{margin:0}.brand span{display:none}.logo{width:30px;height:30px;font-size:14px}.brand b{font-size:16px}
+ .grps{display:flex;flex-wrap:wrap;gap:6px;flex:1;align-items:center}
+ .grp,.grp.on{display:contents}.gs,.pb{display:none}
+ .gh{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.07);font-size:14px;min-height:36px}
+ .grp.on .gh{background:#fff;color:#0f1b2d}
+ .grp nav{display:none}
+ .grp.on nav{display:flex;order:10;flex-basis:100%;margin:2px 0 0;gap:4px;overflow-x:auto}
+ .grp.on nav a{flex:none;padding:6px 12px;font-size:14px}
+ .content{padding-top:18px}.ph{display:none}
+ .gauge{position:static}}
+@media(max-width:600px){.nav5{flex-wrap:nowrap}.nav5 .btn{flex:1 1 auto;padding-inline:6px!important;font-size:14px}.brand{display:none}.gh{padding:5px 10px;font-size:13px}.ctl{gap:6px}.ctl .btn{padding-inline:11px;font-size:15px}.ctl .btn[aria-label]{padding-inline:12px}.fc{min-height:240px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(7em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-weight:600;color:var(--mute)}.stack td:empty{display:none}}
 </style>
@@ -235,13 +253,11 @@ function vocabView(k){
   const list=V[st.topic].map(x=>{const id=k+':'+x[0],kn=!!S.known[id];return zh
     ?`<tr class="${kn?'k':''}"><td><input type="checkbox" class="chk" data-kn="${esc(id)}" ${kn?'checked':''} aria-label="Đã thuộc"></td><td class="zh" style="font-size:19px">${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`
     :`<tr class="${kn?'k':''}"><td><input type="checkbox" class="chk" data-kn="${esc(id)}" ${kn?'checked':''} aria-label="Đã thuộc"></td><td><b>${esc(x[0])}</b> <span class="tag">${esc(x[1])}</span></td><td>${esc(x[2])}</td></tr>`}).join('');
-  const lvs=zh?`<div class="chips" aria-label="Cấp độ">${Object.keys(LV).map(l=>{const ws=lvWords(l),n=ws.filter(x=>S.known['hsk:'+x[0]]).length;return `<button class="chip lv" data-lv="${l}" aria-pressed="${l===st.lv}">${l}<small>${n}/${ws.length}</small></button>`}).join('')}</div>`:'';
-  return `<h2>${zh?'Từ vựng HSK theo cấp và chủ đề':'Từ vựng IELTS theo chủ đề'}</h2>${lvs}<div class="chips">${chips}</div>
+  const lvs=zh?`<div class="chips scrollx" aria-label="Cấp độ">${Object.keys(LV).map(l=>{const ws=lvWords(l),n=ws.filter(x=>S.known['hsk:'+x[0]]).length;return `<button class="chip lv" data-lv="${l}" aria-pressed="${l===st.lv}">${l}<small>${n}/${ws.length}</small></button>`}).join('')}</div>`:'';
+  return `<h2>${zh?'Từ vựng HSK theo cấp và chủ đề':'Từ vựng IELTS theo chủ đề'}</h2>${lvs}<div class="chips scrollx">${chips}</div>
   <div class="grid2"><div>${card}
-   <div class="row ctl"><button class="btn" data-fc="prev">Trước</button><button class="btn" data-fc="flip">Lật thẻ</button><button class="btn" data-fc="next">Sau</button>
-   ${w?`<button class="btn" data-say="${esc(w[0])}" data-lang="${lang}">Nghe từ</button><button class="btn" data-say="${esc(zh?w[3]:w[3])}" data-lang="${lang}">Nghe câu</button>`:''}</div>
-   <div class="row ctl"><button class="btn no" data-fc="no">Chưa thuộc</button><button class="btn ok" data-fc="yes">Đã thuộc</button>
-   <button class="btn" data-fc="shuf">Trộn thẻ</button><label class="row" style="min-height:44px"><input type="checkbox" class="chk" id="only-${k}" ${st.only?'checked':''}> Chỉ từ chưa thuộc</label></div></div>
+   <div class="row ctl nav5"><button class="btn" data-fc="prev" aria-label="Thẻ trước">‹</button><button class="btn no" data-fc="no">Chưa thuộc</button><button class="btn pri" data-fc="flip">Lật thẻ</button><button class="btn ok" data-fc="yes">Đã thuộc</button><button class="btn" data-fc="next" aria-label="Thẻ sau">›</button></div>
+   <div class="row ctl">${w?`<button class="btn sm" data-say="${esc(w[0])}" data-lang="${lang}">Nghe từ</button><button class="btn sm" data-say="${esc(w[3])}" data-lang="${lang}">Nghe câu</button>`:''}<button class="btn sm" data-fc="shuf">Trộn thẻ</button><label class="row tag" style="min-height:36px"><input type="checkbox" class="chk" id="only-${k}" ${st.only?'checked':''}> Chỉ từ chưa thuộc</label></div></div>
    <div class="list"><h3>Danh sách: ${esc(st.topic)}</h3><div class="scroll" style="box-shadow:none"><table><thead><tr><th>Thuộc</th><th>Từ</th>${zh?'<th>Pinyin</th>':''}<th>Nghĩa</th></tr></thead><tbody>${list}</tbody></table></div></div></div>`;
 }
 function fcAct(k,a){const st=FC[k],d=deck(k),w=d[st.i];
